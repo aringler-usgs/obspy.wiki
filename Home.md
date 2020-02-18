@@ -129,6 +129,8 @@ or whatever your package manager of choice needs to be told to update a package.
 
 The ability to read and write focal mechanisms as well as moment tensors in Nordic format was added.  It is also possible to convert between covariance matrix uncertainty to a confidence ellipsoid using `obspy.io.nordic.core.xyz_to_confidence_ellipsoid` as well as in the other direction using `obspy.io.nordic.core.confidence_ellipsoid_to_xyz`.  
 
+---
+
 ###  Miscellaneous Notable Bug Fixes and Improvements 
 * `obspy.signal.polarization` fixed an issue when selecting Z/N/E from a given trace (see [#2365] (https://github.com/obspy/obspy/pull/2365)).
 * `obspy.signal.PPSD` fixed the check for whether new slices should be added or they would be unwanted duplicated data (see [#2229] (https://github.com/obspy/obspy/pull/2229)).
