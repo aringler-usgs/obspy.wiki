@@ -11,9 +11,34 @@ Documentation and resources for this version can (as always) be found at: https:
 
 ---
 
-> Aside from the occasional change and new feature, there **never was any formal funding** for ObsPy and it has been developed by enthusiastic volunteers, mostly from academia. If you use ObsPy, please consider [acknowledging](https://github.com/obspy/obspy/wiki#acknowledging) us so we can justify investing time into it.
+> Aside from the occasional change and new feature, there **never was any formal funding** for ObsPy and it has been developed by enthusiastic volunteers, mostly from academia. If you use ObsPy, please consider [acknowledging](https://github.com/obspy/obspy/wiki#acknowledging) us so we can justify investing time into it. 
 
----
+Work on this release was in parts and among others supported by the following
+institutions/companies and grants (in alphabetical order):
+ - Earthquake Commision of New Zealand (EQC), grant 18/753
+ - École et Observatoire des Sciences de la Terre - Université de Strasbourg
+ - ETH Zürich
+ - Friedrich-Schiller-Universität Jena
+ - Geoscience Australia
+ - Incorporated Research Institutions for Seismology (IRIS), NSF (SAGE) award
+   :: EAR-1851048
+ - Institut de Physique du Globe de Strasbourg
+ - Institut de Physique du Globe de Paris
+ - Institutions for Seismology (IRIS) through the PASSCAL Instrument Center at
+   New Mexico Tech. The facilities of the IRIS Consortium are supported by the
+   National Science Foundation under Cooperative Agreement EAR-1261681 and the
+   DOE National Nuclear Security Administration.
+ - Istituto Nazionale di Geofisica e Vulcanologia, Osservatorio Etneo (Italy),
+   Allegato B2 DPC-INGV 2012-2021 Task 10
+ - Ludwig-Maximilians-Universität München
+ - National Institute for Occupational Safety and Health
+ - Royal Netherlands Meteorological Institute (KNMI)
+ - School of Geography, Environment and Earth Sciences, Victoria University of
+   Wellington
+ - The European Union’s Horizon 2020 research and innovation programme under
+   the ChEESE project, grant agreement No. 823844
+ - The Royal Observatory of Belgium
+ - U.S. Geological Survey---
 
 
 ---
@@ -22,17 +47,9 @@ Documentation and resources for this version can (as always) be found at: https:
 
 * [Supported Systems](#supported-systems)
 * [Updating ObsPy](#updating-obspy)
+* [Notable Changes in obspy.core](#notable-changes-in-obspy.core) 
+* [Additional Support for Nordic Format](#additional-support-for-nordic-format)
 * [New Deprecations](#new-deprecations)
-* [Deprecations are locked and loaded](#deprecations-are-locked-and-loaded)
-* [Notable Changes in `obspy.core`](#notable-changes-in-obspycore)
-* [Support for New Data Formats](#support-for-new-data-formats)
-* [NRL (Nominal Response Library) Client](#nrl-nominal-response-library-client)
-* [`read_inventory()` support for (X)SEED and RESP files](#read_inventory-support-for-xseed-and-resp-files)
-* [New Things Regarding Data Downloading](#new-things-regarding-data-downloading)
-* [Quality Control Module](#quality-control-module)
-* [Iterative reading of SEGY and Seismic Unix Files](#iterative-reading-of-segy-and-seismic-unix-files)
-* [New Signal Processing Things](#new-signal-processing-things)
-* [Changes in `obspy.taup`](#changes-in-obspytaup)
 * [Miscellaneous Notable Bug Fixes and Improvements](#miscellaneous-notable-bug-fixes-and-improvements)
 * [Full Changelog](#full-changelog)
 
@@ -98,8 +115,7 @@ or whatever your package manager of choice needs to be told to update a package.
 ---
 
 
-
-### Notable Changes in `obspy.core`
+### Notable Changes in obspy.core
 
 * StationXML support has now been changed to versions 1.1 (see [#2510](https://github.com/obspy/obspy/pull/2510)) 
 
@@ -111,154 +127,7 @@ or whatever your package manager of choice needs to be told to update a package.
 
 ### Additional Support for Nordic Format
 
-New client in `obspy.clients.nrl` to access the Nominal Response Library (NRL)
-to get ObsPy `Response` objects (see [#1185](https://github.com/obspy/obspy/pull/1185)). This means that full station metadata can now be assembled programmatically using ObsPy (see http://docs.obspy.org/tutorial/code_snippets/stationxml_file_from_scratch.html). Usage example:
-
-```python
->>> from obspy.clients.nrl import NRL
->>> nrl = NRL()
->>> response = nrl.get_response(
-...		sensor_keys=['Streckeisen', 'STS-1', '360 seconds'],
-...     datalogger_keys=['REF TEK', 'RT 130 & 130-SMA', '1', '200'])
->>> print(response)
-Channel Response
-    From M/S (Velocity in Meters per Second) to COUNTS (Digital Counts)
-    Overall Sensitivity: 1.50991e+09 defined at 0.020 Hz
-    10 stages:
-        Stage 1: PolesZerosResponseStage from M/S to V, gain: 2400
-        Stage 2: ResponseStage from V to V, gain: 1
-        Stage 3: CoefficientsTypeResponseStage from V to COUNTS, gain: 629129
-        Stage 4: CoefficientsTypeResponseStage from COUNTS to COUNTS, gain: 1
-        Stage 5: CoefficientsTypeResponseStage from COUNTS to COUNTS, gain: 1
-        Stage 6: CoefficientsTypeResponseStage from COUNTS to COUNTS, gain: 1
-        Stage 7: CoefficientsTypeResponseStage from COUNTS to COUNTS, gain: 1
-        Stage 8: CoefficientsTypeResponseStage from COUNTS to COUNTS, gain: 1
-        Stage 9: CoefficientsTypeResponseStage from COUNTS to COUNTS, gain: 1
-        Stage 10: CoefficientsTypeResponseStage from COUNTS to COUNTS, gain: 1
-```
-
----
-
-### `read_inventory()` support for (X)SEED and RESP files
-
-This finally unifies station information and response handling for all file
-formats ObsPy can work with. ObsPy can now read (X)SEED and RESP files with
-`obpsy.read_inventory()` (see [#1185](https://github.com/obspy/obspy/pull/1185)). A couple of things to note:
-
-* RESP files don't store coordinates. They will thus be set to zero in the
-  ObsPy objects.
-* Malformed SEED/RESP responses will be interpreted in the way `evalresp`
-  interprets them.
-* Blockette 60 responses will be converted to their non-dictionary counterparts.
-
-This, amongst other things, makes it a useful tool to convert your legacy data to modern StationXML files.
-
----
-
-### New Things Regarding Data Downloading
-
-#### FDSNWS Routing Clients
-
-ObsPy now has support for two FDSNWS routing services:
-
-* The [IRIS Federator](https://service.iris.edu/irisws/fedcatalog/docs/1/help/), and
-* the [EIDA Routings](http://www.orfeus-eu.org/data/eida/webservices/routing/) service.
-
-They support a similiar interface to the normal FDSN clients, but will query one of the routing services to figure out which data center has what data, before actually downloading the data. Usage example:
-
-```python
->>> from obspy import UTCDateTime
->>> client = RoutingClient("iris-federator")  # Can also be "eida-routing".
->>> st = client.get_waveforms(
-...     channel="LHZ", starttime=UTCDateTime(2017, 1, 1),
-...     endtime=UTCDateTime(2017, 1, 1, 0, 5), latitude=10,
-...     longitude=10, maxradius=25)
->>> print(st)
-2 Trace(s) in Stream:
-II.MBAR.00.LHZ | 2017-01-01T00:00:00Z - ... | 1.0 Hz, 300 samples
-II.MBAR.10.LHZ | 2017-01-01T00:00:00Z - ... | 1.0 Hz, 300 samples
-```
-
-#### EIDA Token Authentication
-
-(Experimental) support for [token based authentication](http://geofon.gfz-potsdam.de/waveform/archive/auth/auth-example.php) as implemented by many EIDA nodes (see [#1928](https://github.com/obspy/obspy/pull/1928)).
-
-
-#### Mass Downloader
-
-* The mass downloader now has `exclude_networks` and `exclude_stations`
- arguments to not download certain pieces of data. (see [#1305](https://github.com/obspy/obspy/pull/1305))
-* The mass downloader can now download stations that are part of a given
- inventory object.
-* The mass downloader now also works with restricted data. (See [#1350](https://github.com/obspy/obspy/pull/1350))
-
----
-
-### Quality Control Module
-
-There is a new `obspy.signal.quality_control` module to compute quality metrics from
-MiniSEED files (see [#1141](https://github.com/obspy/obspy/pull/1141)). The calculated metrics are in accordance with the [EIDA WF Catalog Service](http://www.orfeus-eu.org/data/eida/webservices/wfcatalog/).
-
-```python
->>> from obspy.signal.quality_control import MSEEDMetadata
->>> mseedqc = MSEEDMetadata(['path/to/file', 'path/to/file2'])
-# Calculated metrics are available as
->>> mseedqc.meta
-# Serialize to JSON with.
->>> mseedqc.get_json_meta()
-```
-
----
-
-### Iterative reading of SEGY and Seismic Unix Files
-
-Useful for reading arbitrarily large files without running into memory problems:
-
-```python
->>> from obspy.core.util import get_example_file
->>> filename = get_example_file("00001034.sgy_first_trace")
->>> from obspy.io.segy.segy import iread_segy
-
->>> for tr in iread_segy(filename):
-...     # Each Trace's stats attribute will have references to the file
-...     # headers and some more information.
-...     tf = tr.stats.segy.textual_file_header
-...     bf = tr.stats.segy.binary_file_header
-...     tfe = tr.stats.segy.textual_file_header_encoding
-...     de = tr.stats.segy.data_encoding
-...     e = tr.stats.segy.endian
-...     # Also do something meaningful with each Trace.
-...     print(int(tr.data.sum() * 1E9))
--5
-```
-
-
----
-
-### New Signal Processing Things
-
-* New correlate function for calculating the cross-correlation function
-  (new implementation based on Scipy). To calculate the shift of the
-  maximum of the cross correlation use xcorr_max. The old xcorr function
-  is deprecated but currently still exists (see [#1585](https://github.com/obspy/obspy/pull/1585)).
-* New obspy.signal.regression module to compute linear regressions, with or
-  without weights, with or without allowing for an intercept.
-  (see [#1716](https://github.com/obspy/obspy/pull/1716), [#1747](https://github.com/obspy/obspy/pull/1747))
-* add new plotting capabilities to PPSD (temporal variations per frequency
-  and spectrogram-like plot) and also make underlying processed PSDs
-  available via `PPSD.psd_values` property (see [#1327](https://github.com/obspy/obspy/pull/1327))
-
----
-
-###  Changes in `obspy.taup`
-
-* Add obspy.taup.taup_geo.calc_dist_azi, a function to return the distance,
-  azimuth and backazimuth for a source - receiver pair. (see [#1538](https://github.com/obspy/obspy/pull/1538))
-* Fixing calculations through very small regional models. (see [#1761](https://github.com/obspy/obspy/pull/1761))
-* Updated ray path plot method, added travel time plot method, and wrapper
-  functions for both ray path and travel time plotting. (see [#1501](https://github.com/obspy/obspy/pull/1501), [#1877](https://github.com/obspy/obspy/pull/1877))
-
----
+The ability to read and write focal mechanisms as well as moment tensors in Nordic format was added.  It is also possible to convert between covariance matrix uncertainty to a confidence ellipsoid using `obspy.io.nordic.core.xyz_to_confidence_ellipsoid` as well as in the other direction using `obspy.io.nordic.core.confidence_ellipsoid_to_xyz`.  
 
 ###  Miscellaneous Notable Bug Fixes and Improvements 
 * `obspy.signal.polarization` fixed an issue when selecting Z/N/E from a given trace (see [#2365] (https://github.com/obspy/obspy/pull/2365)).
